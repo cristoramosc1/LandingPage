@@ -40,6 +40,7 @@
 
 .roof-view{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 0}.roof-view button{font-size:.86rem;min-height:36px;padding:5px 9px}.roof-view strong{color:#e9f6ff;font-size:.88rem}.roof-controls{padding:4px 0}.roof-controls #roofPlay{background:#e5f3ff;color:#123761;font-weight:700}.roof-stage{box-shadow:inset 0 0 20px #071a40,0 10px 24px #010b2355}.roof-readouts span:first-child{background:#0e3b61}.roof-readouts span{font-size:clamp(.70rem,1.4vw,.95rem);line-height:1.25}.roof-mark{position:absolute;right:12px;bottom:10px;color:white;background:#112e49ea;border-radius:7px;padding:4px 7px;font-size:.72rem;pointer-events:none}
 @media(max-width:480px){.roof-mark{right:7px;bottom:7px}.roof-readouts{top:6px;left:6px;right:6px}.roof-controls .roof-time{margin-top:4px}#roofCanvas{height:270px}}
+.roof-tilt{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:#e5f3ff;font-size:.85rem;margin:4px 0 10px}.roof-tilt input{flex:1;min-width:110px;accent-color:#76c8ff}.roof-tilt output{min-width:3ch;text-align:right;font-variant-numeric:tabular-nums}.roof-tilt input:disabled{opacity:.5}
 </style></head><body>
 <header class="top no-print"><div class="wrap"><a class="brand" href="#inicio"><img src="logo.png" alt="Símbolo SOLTIX">SOLTIX</a><nav><a href="#consumo">Consumo</a><a href="#paneles">Paneles</a><a href="#inversor">Inversor</a><a href="#baterias">Baterías</a><a href="#catalogo">Catálogo</a><a href="#economia">Economía</a><a href="#comparison">Comparar</a><a href="#reporte">Reporte PDF</a></nav></div></header>
 <section class="hero no-print" id="inicio"><div class="wrap"><div class="eyebrow">TE1020 · Análisis de circuitos eléctricos</div><h1>Convierte el consumo en una solución solar.</h1><p>Simula el consumo de un aula, dimensiona paneles y almacenamiento, revisa compatibilidad y prepara una propuesta económica preliminar.</p><a class="btn ghost" href="#estudio">Abrir el simulador ↓</a></div></section>
@@ -61,6 +62,7 @@
   <section id="solarScene" aria-labelledby="roofTitle">
     <h3 id="roofTitle">Un día solar en la azotea</h3>
     <div class="roof-view"><strong id="roofPhase">Mediodía</strong><div role="group" aria-label="Vista de la azotea"><button id="roofPerspective" aria-pressed="true" type="button">Perspectiva</button> <button id="roofPlan" aria-pressed="false" type="button">Vista superior</button> <button id="roofReset" type="button">Recentrar</button></div></div>
+    <label for="roofTilt" class="roof-tilt">Inclinación de cámara <input id="roofTilt" type="range" min="8" max="65" step="1" value="33"><output id="roofTiltValue" for="roofTilt">33°</output></label>
     <div class="roof-stage">
       <canvas id="roofCanvas" role="img" aria-label="Vista tridimensional ilustrativa de una azotea con el arreglo fotovoltaico">Visualización de la azotea solar.</canvas>
       <div class="roof-readouts"><span id="roofWatts">— kW instantáneos</span><span id="roofCircuit">— Vmp · — A Imp</span></div><span id="roofModules" class="roof-mark"></span>
@@ -449,6 +451,9 @@ const roof = (() => {
   let result;
   const initialAngle=-0.54;
   let angle=initialAngle;
+  const tilt=$('roofTilt');
+  let cameraTilt=33;
+  let dragY=null;
   let plan=false;
   let playing = false;
   let lastFrame = null;
@@ -496,20 +501,36 @@ const roof = (() => {
     sky.addColorStop(1, light>.42?'#d2eafb':light?'#ffcd9f':'#223c61');
     ctx.fillStyle=sky;
     ctx.fillRect(0,0,width,height);
+    const solarPath=t=>[width*(.10+.80*t),height*((plan?.36:.37)-.21*Math.sin(Math.PI*t))];
+    if(!plan){
+      ctx.beginPath();
+      for(let i=0;i<=40;i++){
+        const [x,y]=solarPath(i/40);
+        if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+      }
+      ctx.setLineDash([4,5]);ctx.strokeStyle=light?'#314b76a0':'#8fb0d1a0';ctx.lineWidth=1.5;ctx.stroke();ctx.setLineDash([]);
+      ctx.font='bold 11px system-ui';
+      ctx.textAlign='center';ctx.fillStyle=light?'#102743':'#d1e8ff';
+      ctx.fillText('Este',width*.10,height*.37+16);
+      ctx.fillText('Oeste',width*.90,height*.37+16);
+    }
     if(light) {
-      const sx=width*(0.15+0.7*(minute-360)/720),sy=height*(0.30-0.24*light);
+      const [sx,sy]=solarPath((solarMinute-360)/720);
       const halo=ctx.createRadialGradient(sx,sy,0,sx,sy,height*.15);
       halo.addColorStop(0,'#ffe9a1bb');halo.addColorStop(1,'#ffe9a100');
       ctx.fillStyle=halo;ctx.fillRect(0,0,width,height);
       ctx.fillStyle='#ffe5a0';
       ctx.beginPath();
-      ctx.arc(width*(0.15+0.7*(minute-360)/720),height*(0.30-0.24*light),Math.min(width,height)*0.036,0,Math.PI*2);
+      ctx.arc(sx,sy,Math.min(width,height)*0.036,0,Math.PI*2);
       ctx.fill();
     }
 
     const scale=Math.min(width/(plan?15:16),height/(plan?11:9));
     const sin=Math.sin(angle), cos=Math.cos(angle);
-    const project=([x,y,z])=>[width/2+(x*cos-y*sin)*scale,height*(plan?.53:.64)+(x*sin+y*cos)*scale*(plan?.88:.55)-z*scale*(plan?.04:1)];
+    const pitch=(plan?87:cameraTilt)*Math.PI/180;
+    const depthScale=Math.sin(pitch), verticalScale=Math.cos(pitch);
+    const center=plan?.55:.73-(cameraTilt-8)*.0036;
+    const project=([x,y,z])=>[width/2+(x*cos-y*sin)*scale,height*center+(x*sin+y*cos)*scale*depthScale-z*scale*verticalScale];
     function polygon(points,fill,stroke) {
       ctx.beginPath();
       points.forEach((point,index)=>{
@@ -690,6 +711,7 @@ const roof = (() => {
   });
   function setView(overhead){
     plan=overhead;
+    tilt.disabled=plan;
     if(overhead)angle=0;
     $('roofPerspective').setAttribute('aria-pressed',String(!overhead));
     $('roofPlan').setAttribute('aria-pressed',String(overhead));
@@ -697,18 +719,28 @@ const roof = (() => {
   }
   $('roofPerspective').onclick=()=>{angle=initialAngle;setView(false);};
   $('roofPlan').onclick=()=>setView(true);
-  $('roofReset').onclick=()=>{angle=initialAngle;setView(false);};
+  function updateTilt(value){
+    cameraTilt=Math.max(8,Math.min(65,Math.round(value)));
+    tilt.value=cameraTilt;
+    $('roofTiltValue').textContent=cameraTilt+'°';
+    draw();
+  }
+  tilt.addEventListener('input',()=>updateTilt(Number(tilt.value)));
+  $('roofReset').onclick=()=>{angle=initialAngle;setView(false);updateTilt(33);};
   $('roofLeft').onclick=()=>{angle-=.21;draw();};
   $('roofRight').onclick=()=>{angle+=.21;draw();};
   canvas.addEventListener('pointerdown',event=>{
     dragX=event.clientX;
+    dragY=event.clientY;
     canvas.setPointerCapture(event.pointerId);
   });
   canvas.addEventListener('pointermove',event=>{
     if(dragX===null)return;
     angle+=(event.clientX-dragX)*.009;
     dragX=event.clientX;
-    draw();
+    const vertical=event.clientY-dragY;
+    if(!plan&&Math.abs(vertical)>=3){dragY=event.clientY;updateTilt(cameraTilt-vertical*.3);}
+    else draw();
   });
   ['pointerup','pointercancel','lostpointercapture'].forEach(name=>canvas.addEventListener(name,()=>{dragX=null;}));
   if(typeof ResizeObserver==='function') new ResizeObserver(draw).observe(canvas);
