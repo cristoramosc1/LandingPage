@@ -41,6 +41,8 @@
 .roof-view{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 0}.roof-view button{font-size:.86rem;min-height:36px;padding:5px 9px}.roof-view strong{color:#e9f6ff;font-size:.88rem}.roof-controls{padding:4px 0}.roof-controls #roofPlay{background:#e5f3ff;color:#123761;font-weight:700}.roof-stage{box-shadow:inset 0 0 20px #071a40,0 10px 24px #010b2355}.roof-readouts span:first-child{background:#0e3b61}.roof-readouts span{font-size:clamp(.70rem,1.4vw,.95rem);line-height:1.25}.roof-mark{position:absolute;right:12px;bottom:10px;color:white;background:#112e49ea;border-radius:7px;padding:4px 7px;font-size:.72rem;pointer-events:none}
 @media(max-width:480px){.roof-mark{right:7px;bottom:7px}.roof-readouts{top:6px;left:6px;right:6px}.roof-controls .roof-time{margin-top:4px}#roofCanvas{height:270px}}
 .roof-tilt{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:#e5f3ff;font-size:.85rem;margin:4px 0 10px}.roof-tilt input{flex:1;min-width:110px;accent-color:#76c8ff}.roof-tilt output{min-width:3ch;text-align:right;font-variant-numeric:tabular-nums}.roof-tilt input:disabled{opacity:.5}
+
+.quick-design{margin-top:22px;padding:clamp(15px,3vw,27px);background:#f2f7fd;color:#163453;border-radius:20px}.studio .quick-design h3,.studio .quick-design p{color:#163453}.quick-design h3{margin:0 0 10px}.quick-design details{border-top:1px solid #cbdbea}.quick-design summary{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;padding:12px 2px;font-weight:700;list-style:none}.quick-design summary::-webkit-details-marker{display:none}.quick-design summary::after{content:"＋";color:#14648c}.quick-design details[open] summary::after{content:"−"}.quick-design summary span{margin-left:auto;font-size:.86rem;color:#355575;text-align:right;font-weight:600}.quick-design .detail-body{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:0 0 14px}.quick-design label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.quick-design input{width:12rem;max-width:100%;border:1px solid #adcae0;border-radius:8px;padding:7px;color:#143654;background:white}.quick-design input[type=number]{width:7rem}.quick-design a{color:#07567c;text-decoration:underline}.quick-result{background:#fff;border:1px solid #c7dceb;border-radius:14px;margin-top:12px;padding:16px}.quick-result .track{background:#dce9f3}.quick-result .energy-bar:first-child i{background:#335e8a}.quick-result .energy-bar:nth-child(2) i{background:#187c6d}.quick-specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px;margin-top:12px}.quick-specs div{padding:8px;background:#eef5fd;border-radius:8px}.quick-specs dt{font-size:.8rem;color:#345775}.quick-specs dd{margin:0;color:#163453;font-weight:700}.quick-note{font-size:.83rem}.studio .quick-design :focus-visible{outline-color:#12678b}
 </style></head><body>
 <header class="top no-print"><div class="wrap"><a class="brand" href="#inicio"><img src="logo.png" alt="Símbolo SOLTIX">SOLTIX</a><nav><a href="#consumo">Consumo</a><a href="#paneles">Paneles</a><a href="#inversor">Inversor</a><a href="#baterias">Baterías</a><a href="#catalogo">Catálogo</a><a href="#economia">Economía</a><a href="#comparison">Comparar</a><a href="#reporte">Reporte PDF</a></nav></div></header>
 <section class="hero no-print" id="inicio"><div class="wrap"><div class="eyebrow">TE1020 · Análisis de circuitos eléctricos</div><h1>Convierte el consumo en una solución solar.</h1><p>Simula el consumo de un aula, dimensiona paneles y almacenamiento, revisa compatibilidad y prepara una propuesta económica preliminar.</p><a class="btn ghost" href="#estudio">Abrir el simulador ↓</a></div></section>
@@ -74,6 +76,22 @@
       <button id="roofRight" type="button" aria-label="Girar azotea a la derecha">→</button>
     </div>
     <p id="roofCaption">Arrastra para girar. Los pulsos luminosos representan el recorrido de la energía de los paneles al inversor. La hora del sol y las sombras son ilustrativas.</p>
+  </section>
+  <section id="disenoRapido" class="quick-design" aria-labelledby="quickTitle">
+    <h3 id="quickTitle">Tu diseño de un vistazo</h3>
+    <details><summary>Lugar <span id="quickPlace"></span></summary><div class="detail-body"><label for="quickLocation">Ubicación <input id="quickLocation" type="text" placeholder="Ciudad, estado"></label><a href="#reporte">Datos del cliente</a></div></details>
+    <details><summary>Consumo y tarifa <span id="quickUse"></span></summary><div class="detail-body"><a href="#consumo">Editar equipos del aula</a><a href="#economia">Ajustar tarifa y días de uso</a></div></details>
+    <details><summary>Arreglo solar <span id="quickPanel"></span></summary><div class="detail-body"><a href="#paneles">Cambiar paneles y conexiones</a><a href="#comparison">Comparar modelos</a></div></details>
+    <details><summary>Respaldo <span id="quickBackup"></span></summary><div class="detail-body"><a href="#baterias">Ajustar la autonomía y la batería</a></div></details>
+    <details><summary>Techo disponible <span id="quickRoof"></span></summary><div class="detail-body"><label for="quickWidth">Ancho (m) <input id="quickWidth" type="number" min="0.1" step="any" placeholder="Sin medir"></label><label for="quickLength">Largo (m) <input id="quickLength" type="number" min="0.1" step="any" placeholder="Sin medir"></label><span class="quick-note">Área rectangular bruta. Verifica sombras, obstáculos y espacio de acceso en el sitio.</span></div></details>
+    <div class="quick-result">
+      <h3>Resultado del escenario</h3>
+      <p id="quickOutcome"></p>
+      <div id="quickCosts" class="energy-graphic"></div>
+      <p class="quick-note">Promedio mensual de la parte variable de la electricidad. El recibo real puede incluir cargos fijos, impuestos y otros conceptos.</p>
+      <dl id="quickSpecs" class="quick-specs" aria-label="Datos del sistema"></dl>
+      <a href="#reporte">Ver el reporte técnico-comercial</a>
+    </div>
   </section>
   <section id="energiaVisual" class="education" aria-labelledby="visualTitle">
     <h3 id="visualTitle">De la luz a tu aula</h3>
@@ -151,7 +169,7 @@ function check(message,pass){return `<div class="notice ${pass?'ok':'bad'}">${pa
 function calculate(){const invalid=[...document.querySelectorAll('input[type=number]')].some(el =>
   el.validity.badInput || el.validity.rangeUnderflow || el.validity.rangeOverflow ||
   (['series','parallel','useDays'].includes(el.id) || el.dataset.key === 'qty') && el.validity.stepMismatch ||
-  el.value === '' && !['tariff','unitV','unitAh','invI','invPvMax','invStart','installation','vocCoeff','coldCell'].includes(el.id) && el.dataset.key !== 'price'
+  el.value === '' && !['tariff','unitV','unitAh','invI','invPvMax','invStart','installation','quickWidth','quickLength','vocCoeff','coldCell'].includes(el.id) && el.dataset.key !== 'price'
 );
 $('inputStatus').hidden = !invalid;
 $('print').disabled = invalid;
@@ -186,6 +204,30 @@ const panelRefs=[
 ];
 function renderCompare(){let t=document.getElementById('compareRows');t.innerHTML=panelRefs.map((p,i)=>`<tr><td>${escapeHTML(p.name)}</td><td>${p.w} W</td><td>${p.vmp} V</td><td>${p.voc} V</td><td>${p.imp} A</td><td>${p.isc} A</td><td><button type="button" data-panelref="${i}">Usar datos</button></td></tr>`).join('')}
 document.getElementById('compareRows').addEventListener('click',e=>{const b=e.target.closest('[data-panelref]');if(!b)return;let p=panelRefs[+b.dataset.panelref];Object.entries({panelName:p.name,pw:p.w,vmp:p.vmp,voc:p.voc,imp:p.imp,isc:p.isc,vocCoeff:p.vocCoeff??''}).forEach(([k,v])=>document.getElementById(k).value=v);calculate();location.hash='#paneles'});
+function renderQuickDesign(r){
+  const place=$('location').value.trim();
+  if($('quickLocation').value!==place && document.activeElement!==$('quickLocation'))$('quickLocation').value=place;
+  $('quickPlace').textContent=place||'Aula escolar de referencia';
+  $('quickUse').textContent=fmt(r.daily)+' kWh/día';
+  $('quickPanel').textContent=r.configured+' módulos · '+fmt(r.power)+' kWp';
+  $('quickBackup').textContent=fmt(r.energyNeeded)+' kWh requeridos';
+  const width=num('quickWidth'), length=num('quickLength');
+  $('quickRoof').textContent=width>0&&length>0 ? fmt(width,1)+' × '+fmt(length,1)+' m · '+fmt(width*length)+' m²' : 'Capturar medidas';
+  const tariff=num('tariff'), bill=r.daily*num('useDays')*tariff/12, withSolar=Math.max(0,bill-r.grossSavings/12);
+  $('quickOutcome').textContent='El arreglo de '+r.configured+' módulos estima '+fmt(r.generation)+' kWh de generación al día. '+
+    (r.investment>0?'Importe registrado: '+mxn(r.investment)+'. ':'')+
+    (Number.isFinite(r.payback)?'Recuperación simple con los costos registrados: '+fmt(r.payback,1)+' años.':'')+
+    (r.installQuoted?'':' La instalación completa sigue por cotizar.');
+  $('quickCosts').innerHTML=Number.isFinite(bill)
+    ? [['Sin solar',bill],['Con solar',withSolar]].map(([name,value])=>
+      `<div class="energy-bar"><span>${name}</span><span class="track"><i style="width:${bill>0?100*value/bill:0}%"></i></span><strong>${mxn(value)}</strong></div>`).join('')
+    : '<p>Agrega una tarifa para comparar ambos escenarios.</p>';
+  $('quickSpecs').innerHTML=[
+    ['Potencia solar',fmt(r.power)+' kWp'],['Conexión',num('series')+' en serie × '+num('parallel')+' en paralelo'],
+    ['Inversor',$('invName').value||'Por seleccionar'],['Ahorro bruto anual',mxn(r.grossSavings)]
+  ].map(([label,value])=>`<div><dt>${label}</dt><dd>${escapeHTML(value)}</dd></div>`).join('');
+}
+$('quickLocation').addEventListener('input',event=>{$('location').value=event.target.value;calculate();});
 function renderEnhancements(){
   let r=results;if(!r||!Number.isFinite(r.daily))return;
   const txt=(id,t)=>{let e=document.getElementById(id);if(e)e.textContent=t};
@@ -198,6 +240,7 @@ function renderEnhancements(){
   document.getElementById('reportLoads').innerHTML=table(['Equipo','Cantidad','Potencia W','Horas/día','kWh/día'],loads.map(x=>[x.name,x.qty,x.w,x.h,fmt(x.qty*x.w*x.h/1000)]));
   let max=Math.max(1,...loads.map(x=>x.qty*x.w*x.h));document.getElementById('reportBars').innerHTML=loads.map(x=>`<div class="barrow"><span>${escapeHTML(x.name)}</span><div><i style="width:${Math.max(0,Math.min(100,x.qty*x.w*x.h/max*100))}%"></i></div><em>${fmt(x.qty*x.w*x.h/1000)} kWh</em></div>`).join('');
   txt('reportElectrical',`${num('series')} paneles en serie × ${num('parallel')} ramas en paralelo = ${r.configured} paneles. Vmp total ${fmt(r.voltage)} V, Voc nominal ${fmt(r.openV)} V, Imp ${fmt(r.current)} A, Isc ${fmt(r.shortI)} A. Panel: ${$('panelName').value||'referencia didáctica'}, ${num('pw')} Wp, Vmp ${num('vmp')} V, Voc ${num('voc')} V, Imp ${num('imp')} A, Isc ${num('isc')} A por unidad. Inversor: ${$('invName').value||'referencia didáctica'}, ${num('invW')} W AC, máximo DC ${num('invVmax')} V, MPPT ${num('invVmin')} a ${num('invMPPTmax')} V y límite Imp ${Number.isFinite(num('invI'))?fmt(num('invI'))+' A':'por confirmar'}. Batería: ${$('battName').value||'modelo por registrar'}. Respaldo mínimo: ${fmt(r.energyNeeded)} kWh. ${$('batteryConfig').textContent} Estos resultados requieren validar temperaturas, protecciones y compatibilidad específica.`);
+  renderQuickDesign(r);
   visual.update(r);
   roof.update(r);
   txt('liveDemand',fmt(r.daily)+' kWh');
