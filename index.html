@@ -33,6 +33,10 @@
 .roof-readouts span{padding:5px 9px;background:#071c37;color:#fff;border:1px solid #90aac4;border-radius:8px;font-size:.83rem;font-weight:650}
 .roof-controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px}.roof-time{flex:1 1 200px;display:flex;align-items:center;gap:10px}.roof-time input{flex:1;min-width:70px;accent-color:#76c8ff}.roof-time output{min-width:54px;text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:480px){.roof-time{flex-basis:100%;order:1}}
+
+.education{margin-top:24px;color:#102e55;background:#f4f9ff;border-radius:20px;padding:clamp(16px,3vw,28px)}.studio .education h3,.studio .education p{color:#102e55}.education h3{font-size:clamp(1.25rem,3vw,1.65rem);margin:0 0 12px}.education-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.education-card{background:#fff;border:1px solid #bfd4ec;border-radius:16px;padding:clamp(14px,2vw,22px);min-width:0}.education-card h4{margin:0 0 10px;color:#103e70}.education .cell-steps{display:flex;flex-wrap:wrap;gap:6px}.education .cell-steps button{color:#103e70;border-color:#adcae5}.education .cell-steps button[aria-pressed=true]{background:#174a80;color:#fff}.education .cell-steps button:focus-visible,.education input:focus-visible{outline-color:#125994}.cell-diagram{display:block;width:100%;height:210px;margin:10px 0 0;border-radius:12px;background:#102849}.lesson-text{min-height:4.5em}.education a{color:#174a80;text-decoration:underline}.education details{margin-top:12px}.education summary{cursor:pointer;font-weight:700}.curve-chart{display:block;width:100%;height:160px;margin:6px 0}.curve-hour{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.curve-hour input{flex:1;min-width:100px;accent-color:#075080}.energy-graphic{display:grid;gap:11px;margin:12px 0}.energy-bar{display:grid;grid-template-columns:minmax(90px,1fr) 2fr auto;gap:8px;align-items:center;font-size:.88rem;color:#102e55}.energy-bar .track{height:11px;border-radius:10px;background:#dce9f8;overflow:hidden}.energy-bar i{display:block;height:100%;background:#18548b;border-radius:10px}.energy-bar:nth-child(2) i{background:#117267}.energy-bar:nth-child(3) i{background:#7a5313}.battery-track{height:15px;background:#dce9f8;border-radius:8px;overflow:hidden;margin-top:12px}.battery-track i{display:block;height:100%;background:#14766b}.battery-label{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;color:#123c62;font-weight:650}.education .data-note{font-size:.84rem;margin:8px 0 0}.education .energy-pills{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 12px}.energy-pills b{font-size:.85rem;border-radius:8px;padding:5px 9px;background:#dfeeff;color:#143e69}
+@media(max-width:700px){.education-grid{grid-template-columns:1fr}}
+@media print{#reportVisual .energy-graphic{break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style></head><body>
 <header class="top no-print"><div class="wrap"><a class="brand" href="#inicio"><img src="logo.png" alt="Símbolo SOLTIX">SOLTIX</a><nav><a href="#consumo">Consumo</a><a href="#paneles">Paneles</a><a href="#inversor">Inversor</a><a href="#baterias">Baterías</a><a href="#catalogo">Catálogo</a><a href="#economia">Economía</a><a href="#comparison">Comparar</a><a href="#reporte">Reporte PDF</a></nav></div></header>
 <section class="hero no-print" id="inicio"><div class="wrap"><div class="eyebrow">TE1020 · Análisis de circuitos eléctricos</div><h1>Convierte el consumo en una solución solar.</h1><p>Simula el consumo de un aula, dimensiona paneles y almacenamiento, revisa compatibilidad y prepara una propuesta económica preliminar.</p><a class="btn ghost" href="#estudio">Abrir el simulador ↓</a></div></section>
@@ -65,6 +69,40 @@
     </div>
     <p id="roofCaption">Arrastra para girar la vista. La azotea es ilustrativa. La curva horaria distribuye la generación diaria estimada entre las 06:00 y las 18:00.</p>
   </section>
+  <section id="energiaVisual" class="education" aria-labelledby="visualTitle">
+    <h3 id="visualTitle">De la luz a tu aula</h3>
+    <div class="education-grid">
+      <article class="education-card">
+        <h4>¿Qué pasa dentro de una celda?</h4>
+        <div class="cell-steps" aria-label="Etapas de la celda solar">
+          <button type="button" data-cell="0" aria-pressed="true">1. Recibe luz</button>
+          <button type="button" data-cell="1" aria-pressed="false">2. Separa cargas</button>
+          <button type="button" data-cell="2" aria-pressed="false">3. Entrega corriente</button>
+        </div>
+        <canvas id="cellDiagram" class="cell-diagram" role="img" aria-label="Esquema de una celda solar, con luz, semiconductor y contactos"></canvas>
+        <p id="cellLesson" class="lesson-text" aria-live="polite"></p>
+        <a href="https://www.energy.gov/cmei/systems/articles/pv-cells-101-primer-solar-photovoltaic-cell">Fuente técnica · Departamento de Energía de EE. UU.</a>
+      </article>
+      <article class="education-card">
+        <h4>¿A qué hora genera más?</h4>
+        <canvas id="solarCurve" class="curve-chart" role="img" aria-label="Curva ilustrativa de potencia solar estimada durante el día"></canvas>
+        <label for="curveHour" class="curve-hour">Hora <input type="range" id="curveHour" min="0" max="1430" step="10" value="720"><output id="curveReading" for="curveHour"></output></label>
+        <p class="data-note">Comparte la hora con la azotea. La curva usa un día ilustrativo de 06:00 a 18:00 y la generación diaria calculada por SOLTIX.</p>
+      </article>
+      <article class="education-card">
+        <h4>Generación y consumo en un día de uso</h4>
+        <div id="energyVisual" class="energy-graphic"></div>
+        <p class="data-note">La energía aprovechable es un máximo teórico. El ahorro real depende de cuándo se consume la electricidad y de cómo se usa el respaldo.</p>
+      </article>
+      <article class="education-card">
+        <h4>¿Qué hace cada equipo?</h4>
+        <div class="energy-pills" aria-label="Recorrido de la energía"><b>Paneles · CC</b><span>→</span><b>Inversor · CC a CA</b><span>→</span><b>Aula · CA</b></div>
+        <p>El inversor convierte la corriente continua (CC) de los paneles en corriente alterna (CA) para los equipos del aula. La batería almacena energía para usarla después.</p>
+        <div class="battery-label"><span id="batteryNeed"></span><span id="batteryHave"></span></div>
+        <div id="batteryVisual" class="battery-track" role="meter" aria-label="Capacidad del banco frente a la capacidad requerida" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+      </article>
+    </div>
+  </section>
   <div id="engineeringSummary" hidden>
     <div class="circuit-flow" aria-label="Flujo de energía"><div><b>Paneles</b><span id="flowArray"></span></div><div><b>Inversor</b><span id="flowInverter"></span></div><div><b>Aula</b><span id="flowDemand"></span></div><div><b>Respaldo</b><span id="flowBattery"></span></div></div>
     <div class="studio-calcs"><p id="calcArray"></p><p id="calcEnergy"></p><p id="calcSavings"></p></div>
@@ -78,7 +116,7 @@
 <section class="section" id="catalogo"><h2>05 · Catálogo comercial verificable</h2><p class="lead">Registra productos reales con proveedor, precio y enlace. No incluimos marcas o precios ficticios como si estuvieran comprobados.</p><div class="panel"><div class="scroll"><table><thead><tr><th>Tipo</th><th>Marca y modelo</th><th>Precio unitario MXN</th><th>Cantidad</th><th>Proveedor / URL</th><th>Ficha técnica / URL</th><th>Fecha consulta</th><th class="no-print">Acción</th></tr></thead><tbody id="catalogRows"></tbody></table></div><div class="flex no-print" style="margin-top:15px"><button class="btn" id="addCatalog">+ Agregar producto</button><button class="btn ghost" type="button" id="referenceCase">Cargar el caso de estudio completo</button></div><div class="notice">El caso de estudio incluye precios publicados con fecha y fuente. El subtotal del caso incluye equipos y una referencia oficial para la estructura y su montaje. Agrega protecciones, cableado, instalación eléctrica e impuestos aplicables para cerrar la propuesta. Las comprobaciones son preliminares. La matriz del fabricante documenta el protocolo CAN para el caso inicial. Confirma la revisión del manual con la etiqueta del equipo.</div></div></section>
 <section class="section" id="economia"><h2>06 · Evaluación económica</h2><p class="lead">Modifica tarifa e inversión. La estimación se basa en energía generada aprovechable; no contempla todas las reglas tarifarias, cargos fijos ni financiamiento.</p><div class="grid"><div class="panel"><div class="fields"><div class="field"><label for="useDays">Días de uso del aula al año</label><input id="useDays" type="number" min="1" max="366" step="1" value="200"><small>Supuesto editable. Usa los días reales del calendario escolar.</small></div><div class="field"><label>Costo de energía (MXN/kWh)</label><input id="tariff" type="number" min="0" step="0.01" placeholder="Tarifa de tu recibo"></div><div class="field"><label>Costos adicionales (MXN)</label><input id="extras" type="number" min="0" step="100" value="0"></div><div class="field"><label>Costo de instalación (MXN)</label><input id="installation" type="number" min="0" step="0.01" placeholder="Importe de cotización"><small><a href="https://profovolt.com/precios/">Consultar instalación en Culiacán</a></small></div><div class="field"><label for="installationSource">Referencia de la instalación</label><input id="installationSource" placeholder="Proveedor, fecha y referencia de cotización"></div><div class="field"><label>Costo anual de operación (MXN)</label><input id="maintenance" type="number" min="0" step="100" value="0"></div></div><p class="hint">La tarifa de 3.80 MXN/kWh es un supuesto tomado del ejemplo Photon Labs. Sustitúyela por la de tu recibo. El presupuesto multiplica precio unitario por cantidad. Comprueba que incluya todos los equipos y la instalación.</p></div><div class="panel"><div class="grid"><div class="metric"><strong id="investment">—</strong><span>Inversión preliminar registrada</span></div><div class="metric"><strong id="savings">—</strong><span>Ahorro bruto anual estimado</span></div><div class="metric"><strong id="netSavings">—</strong><span>Ahorro neto anual estimado</span></div><div class="metric"><strong id="payback">—</strong><span>Recuperación simple (años)</span></div></div><div id="econAlert" class="notice"></div><h3>Cobertura energética del escenario</h3><div id="coverageChart" class="chart-bars"></div></div></div></section>
 <section class="section" id="reporte"><h2>07 · Reporte técnico-comercial en PDF</h2><p class="lead">Completa los datos y utiliza el botón para imprimir o guardar esta propuesta como PDF desde tu navegador.</p><div class="grid"><div class="panel"><div class="fields"><div class="field"><label>Cliente / institución</label><input id="customer" placeholder="Nombre de la institución"></div><div class="field"><label>Ubicación</label><input id="location" placeholder="Ciudad, estado"></div><div class="field"><label>Responsable</label><input id="responsible" value="Cristo Alexander Ramos Coronel" placeholder="Nombre del estudiante"></div><div class="field"><label>Matrícula</label><input id="studentId" placeholder="Agrega tu matrícula"></div><div class="field"><label>Fecha</label><input id="quoteDate" type="date"></div></div><div class="notice">Documento académico, no una oferta comercial vinculante ni un proyecto ejecutivo. Los resultados son preliminares y dependen de los supuestos indicados.</div><div class="flex no-print"><button class="btn" id="print">Imprimir / Guardar PDF</button><button class="btn ghost" id="downloadData">Descargar datos (JSON)</button></div></div><div class="panel"><h3>Resumen para el cliente</h3><p id="summary">—</p><p class="hint">La propuesta muestra los cálculos actuales de consumo, generación, respaldo, compatibilidad y economía, junto con el catálogo ingresado.</p><h3>Limitaciones</h3><p>Se requiere visita técnica, mediciones, irradiación local, correcciones por temperatura, verificación de fichas técnicas, normas de seguridad, condiciones de interconexión y cotizaciones actualizadas antes de una instalación.</p></div></div></section>
-<section class="section print-identity report-print" id="propuestaPDF"><div class="report-title"><img src="logo.png" alt="Logo SOLTIX"><h1>SOLTIX</h1><p>Ingeniería Solar · Propuesta técnico-comercial preliminar</p><p>TE1020 · De estudiante de ingeniería a consultor en energía solar</p></div><div class="report-page"><h3>Información del proyecto</h3><div id="reportMeta">—</div><p class="report-small">Responsable: <span id="reportResponsible"></span> · Matrícula: <span id="reportStudentId">por completar</span> · Grupo 302</p><p class="report-small">Documento académico. No constituye proyecto ejecutivo ni cotización comercial definitiva.</p></div><div class="report-page"><h3>Resumen ejecutivo y dimensionamiento</h3><p id="reportExecutive">—</p><div class="mini-grid" id="reportKpis"></div></div><div class="report-page"><h3>Consumo eléctrico del aula</h3><div id="reportLoads">—</div><h3>Gráfica de consumo por equipo</h3><div id="reportBars" class="chart-bars"></div></div><div class="report-page"><h3>Configuración del sistema y verificación</h3><p id="reportElectrical">—</p><div id="reportChecks"></div><div id="reportWarnings" class="notice">—</div></div><div class="report-page"><h3>Presupuesto por partidas</h3><div id="reportBudget">—</div><h3>Estimación económica</h3><p id="reportEconomy">—</p></div><div class="report-page"><h3>Referencias, supuestos y limitaciones</h3><p>Los precios son referencias públicas de los proveedores indicados. El banco del ejemplo usa una batería LFP de 51.2 V nominales. La <a href="https://enersolingenieria.com.ar/wp-content/uploads/2024/12/Webinario-Growatt-2024-01-31-Inversores-Off-Grid.pdf#page=30">matriz de Growatt</a> identifica la comunicación CAN para la combinación AXE 5.0L-C1 y SPF 3000TL LVM-ES. Esta referencia aplica a esos modelos. La generación se estima mediante potencia nominal × horas solares pico × factor de desempeño. Los resultados no consideran todas las pérdidas, detalles estructurales, regulaciones tarifarias o condiciones de seguridad. Se requiere inspección y validación por un profesional competente.</p><div id="reportRefs">—</div><h3>Anexo de cálculo</h3><p>Recurso solar del caso base: 5.81 kWh/m² al día de irradiación horizontal, según <a href="https://www.implanculiacan.mx/descargas/planes/PDUCPC_2021/01%20DOCUMENTO/____PDUCPC%202021.pdf#page=40">IMPLAN, tabla 2</a>, con datos del Global Solar Atlas. El factor de desempeño es editable.</p><p>El catálogo CONAGUA 2026 aporta una referencia para el suministro y montaje de la estructura de cuatro módulos. La instalación eléctrica y la puesta en marcha se cotizan por separado.</p><p>El aula de demostración toma seis cargas del <a href="https://germanvrs20.github.io/photon-labs-solar/#ingenieria">caso de Photon Labs</a>. El alcance inicial cubre esas cargas. La tarifa de referencia es 3.80 MXN/kWh y los días de uso son un supuesto editable.</p><div id="reportMath"></div></div></section><div id="stepActions" class="step-actions no-print"><button id="previousStep" class="btn ghost" type="button">Anterior</button><button id="nextStep" class="btn" type="button">Continuar</button></div></main><footer><div class="wrap"><strong>SOLTIX · Ingeniería Solar</strong><p>Proyecto académico TE1020 · «De estudiante de ingeniería a consultor en energía solar».</p><p>Diseño y programación asistidos por IA. El simulador muestra las operaciones y el reporte incluye las fuentes consultadas.</p></div></footer>
+<section class="section print-identity report-print" id="propuestaPDF"><div class="report-title"><img src="logo.png" alt="Logo SOLTIX"><h1>SOLTIX</h1><p>Ingeniería Solar · Propuesta técnico-comercial preliminar</p><p>TE1020 · De estudiante de ingeniería a consultor en energía solar</p></div><div class="report-page"><h3>Información del proyecto</h3><div id="reportMeta">—</div><p class="report-small">Responsable: <span id="reportResponsible"></span> · Matrícula: <span id="reportStudentId">por completar</span> · Grupo 302</p><p class="report-small">Documento académico. No constituye proyecto ejecutivo ni cotización comercial definitiva.</p></div><div class="report-page"><h3>Resumen ejecutivo y dimensionamiento</h3><p id="reportExecutive">—</p><div class="mini-grid" id="reportKpis"></div></div><div class="report-page"><h3>Consumo eléctrico del aula</h3><div id="reportLoads">—</div><h3>Gráfica de consumo por equipo</h3><div id="reportBars" class="chart-bars"></div></div><div class="report-page"><h3>Configuración del sistema y verificación</h3><p id="reportElectrical">—</p><div id="reportChecks"></div><div id="reportWarnings" class="notice">—</div></div><div class="report-page"><h3>Presupuesto por partidas</h3><div id="reportBudget">—</div><h3>Estimación económica</h3><p id="reportEconomy">—</p></div><div class="report-page"><h3>Referencias, supuestos y limitaciones</h3><p>Los precios son referencias públicas de los proveedores indicados. El banco del ejemplo usa una batería LFP de 51.2 V nominales. La <a href="https://enersolingenieria.com.ar/wp-content/uploads/2024/12/Webinario-Growatt-2024-01-31-Inversores-Off-Grid.pdf#page=30">matriz de Growatt</a> identifica la comunicación CAN para la combinación AXE 5.0L-C1 y SPF 3000TL LVM-ES. Esta referencia aplica a esos modelos. La generación se estima mediante potencia nominal × horas solares pico × factor de desempeño. Los resultados no consideran todas las pérdidas, detalles estructurales, regulaciones tarifarias o condiciones de seguridad. Se requiere inspección y validación por un profesional competente.</p><div id="reportRefs">—</div><h3>Comparación diaria de energía</h3><div id="reportVisual"></div><h3>Anexo de cálculo</h3><p>Recurso solar del caso base: 5.81 kWh/m² al día de irradiación horizontal, según <a href="https://www.implanculiacan.mx/descargas/planes/PDUCPC_2021/01%20DOCUMENTO/____PDUCPC%202021.pdf#page=40">IMPLAN, tabla 2</a>, con datos del Global Solar Atlas. El factor de desempeño es editable.</p><p>El catálogo CONAGUA 2026 aporta una referencia para el suministro y montaje de la estructura de cuatro módulos. La instalación eléctrica y la puesta en marcha se cotizan por separado.</p><p>El aula de demostración toma seis cargas del <a href="https://germanvrs20.github.io/photon-labs-solar/#ingenieria">caso de Photon Labs</a>. El alcance inicial cubre esas cargas. La tarifa de referencia es 3.80 MXN/kWh y los días de uso son un supuesto editable.</p><div id="reportMath"></div></div></section><div id="stepActions" class="step-actions no-print"><button id="previousStep" class="btn ghost" type="button">Anterior</button><button id="nextStep" class="btn" type="button">Continuar</button></div></main><footer><div class="wrap"><strong>SOLTIX · Ingeniería Solar</strong><p>Proyecto académico TE1020 · «De estudiante de ingeniería a consultor en energía solar».</p><p>Diseño y programación asistidos por IA. El simulador muestra las operaciones y el reporte incluye las fuentes consultadas.</p></div></footer>
 <script>
 'use strict';const $=id=>document.getElementById(id), num=id=>$(id).value === '' ? NaN : Number($(id).value), fmt=(n,d=2)=>Number.isFinite(n)?n.toLocaleString('es-MX',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';const mxn=n=>Number.isFinite(n)?n.toLocaleString('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:2}):'—';const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const classroomExample=[
@@ -154,6 +192,7 @@ function renderEnhancements(){
   document.getElementById('reportLoads').innerHTML=table(['Equipo','Cantidad','Potencia W','Horas/día','kWh/día'],loads.map(x=>[x.name,x.qty,x.w,x.h,fmt(x.qty*x.w*x.h/1000)]));
   let max=Math.max(1,...loads.map(x=>x.qty*x.w*x.h));document.getElementById('reportBars').innerHTML=loads.map(x=>`<div class="barrow"><span>${escapeHTML(x.name)}</span><div><i style="width:${Math.max(0,Math.min(100,x.qty*x.w*x.h/max*100))}%"></i></div><em>${fmt(x.qty*x.w*x.h/1000)} kWh</em></div>`).join('');
   txt('reportElectrical',`${num('series')} paneles en serie × ${num('parallel')} ramas en paralelo = ${r.configured} paneles. Vmp total ${fmt(r.voltage)} V, Voc nominal ${fmt(r.openV)} V, Imp ${fmt(r.current)} A, Isc ${fmt(r.shortI)} A. Panel: ${$('panelName').value||'referencia didáctica'}, ${num('pw')} Wp, Vmp ${num('vmp')} V, Voc ${num('voc')} V, Imp ${num('imp')} A, Isc ${num('isc')} A por unidad. Inversor: ${$('invName').value||'referencia didáctica'}, ${num('invW')} W AC, máximo DC ${num('invVmax')} V, MPPT ${num('invVmin')} a ${num('invMPPTmax')} V y límite Imp ${Number.isFinite(num('invI'))?fmt(num('invI'))+' A':'por confirmar'}. Batería: ${$('battName').value||'modelo por registrar'}. Respaldo mínimo: ${fmt(r.energyNeeded)} kWh. ${$('batteryConfig').textContent} Estos resultados requieren validar temperaturas, protecciones y compatibilidad específica.`);
+  visual.update(r);
   roof.update(r);
   txt('liveDemand',fmt(r.daily)+' kWh');
   txt('liveGeneration',fmt(r.generation)+' kWh');
@@ -251,6 +290,153 @@ window.addEventListener('hashchange', followSectionLink);
 showStep(0,false);
 followSectionLink();
 
+const visual = (() => {
+  const cell = $('cellDiagram');
+  const graph = $('solarCurve');
+  const steps = [...document.querySelectorAll('[data-cell]')];
+  let lesson = 0;
+  let dayEnergy = 0;
+  let minute = 720;
+  const lessons = [
+    'La luz trae energía. Cuando el silicio absorbe suficiente energía, algunos electrones pueden moverse y dejan espacios llamados huecos.',
+    'Un campo eléctrico entre dos regiones del silicio empuja a los electrones y a los huecos hacia lados opuestos. Así aparece un voltaje entre los contactos.',
+    'Cuando conectas una carga y cierras el circuito, los contactos metálicos recogen las cargas. La corriente fluye en un solo sentido por el circuito externo.'
+  ];
+
+  function frame(canvas) {
+    const context = canvas.getContext('2d');
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!context || !w || !h) return null;
+    const scale = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(w*scale);
+    canvas.height = Math.round(h*scale);
+    context.setTransform(scale,0,0,scale,0,0);
+    return {context,w,h};
+  }
+
+  function drawCell() {
+    const display = frame(cell);
+    if(!display) return;
+    const {context:c,w,h} = display;
+    const x=w*.14, width=w*.72, y=h*.40;
+    const layer=h*.125;
+    const line = (points,color) => {
+      c.strokeStyle=color;
+      c.lineWidth=3;
+      c.beginPath();
+      points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
+      c.stroke();
+    };
+    c.font='600 12px system-ui';
+    c.textAlign='center';
+    c.fillStyle='#ffe49a';
+    c.fillText('Luz solar',w/2,22);
+    for(let i=1;i<=5;i++){
+      const ray=x+width*i/6;
+      line([[ray,h*.15],[ray,h*.35]],lesson===0?'#ffd171':'#b89855');
+      line([[ray-4,h*.32],[ray,h*.35],[ray+4,h*.32]],lesson===0?'#ffd171':'#b89855');
+    }
+    c.fillStyle='#76a1c8';c.fillRect(x,y,width,5);
+    c.fillStyle='#225e92';c.fillRect(x,y+5,width,layer);
+    c.fillStyle='#35665d';c.fillRect(x,y+5+layer,width,layer);
+    c.fillStyle='#b0c5d7';c.fillRect(x,y+5+2*layer,width,5);
+    c.fillStyle='#fff';
+    c.fillText('Región n',w*.34,y+layer*.81);
+    c.fillText('Región p',w*.34,y+layer*1.81);
+    if(lesson===1) {
+      c.fillStyle='#9fe7ff';c.fillText('−  ↑',w*.67,y+layer*.81);
+      c.fillStyle='#ffe49a';c.fillText('+  ↓',w*.67,y+layer*1.81);
+    }
+    const wire = lesson===2?'#74eff0':'#89a8c2';
+    const bottom=y+2*layer+10;
+    const track=h*.83;
+    if(lesson===2){
+      line([[x,y+2],[x*.55,y+2],[x*.55,track],[w*.45,track]],wire);
+      line([[x+width,bottom],[w-x*.55,bottom],[w-x*.55,track],[w*.55,track]],wire);
+      c.strokeStyle=wire;c.beginPath();c.arc(w*.50,track,w*.047,0,2*Math.PI);c.stroke();
+      c.fillStyle='#fff';c.fillText('Carga',w/2,h*.96);
+    } else {
+      c.fillStyle='#fff';c.fillText(lesson===0?'El silicio absorbe energía':'El campo eléctrico separa las cargas',w/2,h*.85);
+    }
+  }
+
+  function drawGraph() {
+    const display=frame(graph);
+    if(!display)return;
+    const {context:c,w,h}=display;
+    const left=37, top=11, width=w-left-9, height=h-39;
+    if(width<45)return;
+    const peak=dayEnergy*Math.PI/24;
+    const scale=Math.max(1,Math.ceil(peak));
+    const x=t=>left+width*t/1440;
+    const y=p=>top+height*(1-p/scale);
+    const power=t=>t>360&&t<1080?peak*Math.sin(Math.PI*(t-360)/720):0;
+    c.font='11px system-ui';c.textAlign='center';c.strokeStyle='#ced9e8';c.fillStyle='#23476d';
+    for(let tick=0;tick<=24;tick+=6){
+      const p=x(60*tick);
+      c.beginPath();c.moveTo(p,top);c.lineTo(p,y(0));c.stroke();
+      c.fillText(String(tick).padStart(2,'0'),p,h-7);
+    }
+    c.textAlign='right';
+    c.fillText(scale+' kW',left-4,top+5);
+    c.fillText('0',left-4,y(0)+3);
+    const path=()=>{
+      c.moveTo(x(0),y(0));
+      for(let t=0;t<=1440;t+=10)c.lineTo(x(t),y(power(t)));
+    };
+    c.beginPath();path();c.closePath();c.fillStyle='#d9effb';c.fill();
+    c.beginPath();path();c.strokeStyle='#14588c';c.lineWidth=2;c.stroke();
+    c.fillStyle='#a46100';c.beginPath();c.arc(x(minute),y(power(minute)),4,0,Math.PI*2);c.fill();
+  }
+
+  function chooseLesson(index) {
+    lesson=index;
+    steps.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
+    $('cellLesson').textContent=lessons[index];
+    drawCell();
+  }
+  steps.forEach((button,i)=>button.addEventListener('click',()=>chooseLesson(i)));
+  $('curveHour').addEventListener('input',event=>{
+    const roofHour=$('roofHour');
+    roofHour.value=event.target.value;
+    roofHour.dispatchEvent(new Event('input'));
+  });
+  chooseLesson(0);
+  if(typeof ResizeObserver==='function'){
+    const observer=new ResizeObserver(()=>{drawCell();drawGraph();});
+    observer.observe(cell);observer.observe(graph);
+  } else window.addEventListener('resize',()=>{drawCell();drawGraph();});
+  return {
+    setMinute(time,instant){
+      minute=time;
+      $('curveHour').value=time;
+      const hh=String(Math.floor(time/60)).padStart(2,'0');
+      const mm=String(time%60).padStart(2,'0');
+      $('curveReading').textContent=hh+':'+mm+' · '+fmt(instant)+' kW';
+      drawGraph();
+    },
+    update(result){
+      dayEnergy=result.generation;
+      const max=Math.max(result.daily,result.generation,.001);
+      const bars=[['Consumo',result.daily],['Generación',result.generation],['Aprovechable',result.usable]]
+        .map(([name,value])=>`<div class="energy-bar"><span>${name}</span><span class="track"><i style="width:${100*value/max}%"></i></span><strong>${fmt(value)} kWh</strong></div>`).join('');
+      $('energyVisual').innerHTML=bars;
+      $('reportVisual').innerHTML='<div class="energy-graphic">'+bars+'</div><p>La energía aprovechable se estima como el menor valor entre generación y consumo diario.</p>';
+      const voltage=num('battV');
+      const unit=num('unitAh');
+      const series=voltage/num('unitV');
+      const planned=Number.isInteger(series)&&series>0&&unit>0
+        ? Math.max(1,Math.ceil(result.energyNeeded*1000/(voltage*unit)))*voltage*unit/1000
+        : NaN;
+      const percent=result.energyNeeded>0&&Number.isFinite(planned)?Math.min(100,Math.round(100*planned/result.energyNeeded)):0;
+      $('batteryNeed').textContent='Requerida: '+fmt(result.energyNeeded)+' kWh';
+      $('batteryHave').textContent=Number.isFinite(planned)?'Banco sugerido: '+fmt(planned)+' kWh':'Captura los datos del banco';
+      $('batteryVisual').firstElementChild.style.width=percent+'%';
+      $('batteryVisual').setAttribute('aria-valuenow',String(percent));
+    }
+  };
+})();
+
 const roof = (() => {
   const canvas = $('roofCanvas');
   const ctx = canvas.getContext('2d');
@@ -274,6 +460,7 @@ const roof = (() => {
     $('roofClock').textContent = String(Math.floor(minute/60)).padStart(2,'0') + ':' + String(minute%60).padStart(2,'0');
     $('roofWatts').textContent = fmt(instant) + ' kW instantáneos estimados';
     $('roofCircuit').textContent = fmt(result.voltage,1) + ' Vmp · ' + fmt(result.current,1) + ' A Imp nominales';
+    visual.setMinute(minute, instant);
     if (!ctx) return;
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
