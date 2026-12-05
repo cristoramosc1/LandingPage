@@ -71,7 +71,7 @@
       <button id="roofLeft" type="button" aria-label="Girar azotea a la izquierda">←</button>
       <button id="roofRight" type="button" aria-label="Girar azotea a la derecha">→</button>
     </div>
-    <p id="roofCaption">Arrastra para girar la vista. La azotea es ilustrativa. La curva horaria distribuye la generación diaria estimada entre las 06:00 y las 18:00.</p>
+    <p id="roofCaption">Arrastra para girar. Los pulsos luminosos representan el recorrido de la energía de los paneles al inversor. La hora del sol y las sombras son ilustrativas.</p>
   </section>
   <section id="energiaVisual" class="education" aria-labelledby="visualTitle">
     <h3 id="visualTitle">De la luz a tu aula</h3>
@@ -451,7 +451,13 @@ const roof = (() => {
   let angle=initialAngle;
   let plan=false;
   let playing = false;
-  let lastTick = 0;
+  let lastFrame = null;
+  let animationFrame = 0;
+  let flowOffset = 0;
+  let playingMinute = null;
+  let lastReadout = NaN;
+  let visible = true;
+  const reduceMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   let dragX = null;
 
   function daylight(time) {
@@ -460,8 +466,11 @@ const roof = (() => {
 
   function draw() {
     if (!result) return;
-    const minute = Number(hour.value);
-    const light = daylight(minute);
+    const solarMinute = playingMinute ?? Number(hour.value);
+    const minute = Math.floor(solarMinute);
+    const light = daylight(solarMinute);
+    if(minute!==lastReadout) {
+    lastReadout=minute;
     const instant = result.generation * light * Math.PI / 24;
     $('roofClock').textContent = String(Math.floor(minute/60)).padStart(2,'0') + ':' + String(minute%60).padStart(2,'0');
     $('roofWatts').textContent = fmt(instant) + ' kW instantáneos estimados';
@@ -469,6 +478,9 @@ const roof = (() => {
     $('roofPhase').textContent=minute<360||minute>=1080?'Noche':minute<480?'Amanecer':minute<690?'Mañana':minute<780?'Mediodía':minute<960?'Tarde':'Atardecer';
     $('roofModules').textContent=result.configured+' módulos'+(result.configured>48?' · se muestran 48':'');
     visual.setMinute(minute, instant);
+    } else if(!playing) {
+      visual.setMinute(minute,result.generation*light*Math.PI/24);
+    }
     if (!ctx) return;
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
@@ -509,6 +521,36 @@ const roof = (() => {
       ctx.fill();
       if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();}
     }
+    function cable(points,color,width=2){
+      const screen=points.map(project);
+      ctx.beginPath();
+      screen.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+      ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();
+      return screen;
+    }
+    // Rotate the illustrative sun from east to west. Low elevations cast longer shadows.
+    const azimuth=Math.PI*(solarMinute-360)/720;
+    const altitude=Math.max(.12,Math.sin((Math.PI/3)*light));
+    function shadow(points,base,shade){
+      if(!light)return;
+      const cast=points.map(([x,y,z])=>{
+        const length=(z-base)/altitude;
+        return [x-Math.cos(azimuth)*length,y+.58*Math.sin(azimuth)*length];
+      }).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+      const half=nodes=>{
+        const edge=[];
+        for(const point of nodes){
+          while(edge.length>1){
+            const [a,b]=edge.slice(-2);
+            if((b[0]-a[0])*(point[1]-a[1])-(b[1]-a[1])*(point[0]-a[0])>0)break;
+            edge.pop();
+          }
+          edge.push(point);
+        }
+        return edge.slice(0,-1);
+      };
+      polygon([...half(cast),...half(cast.slice().reverse())].map(([x,y])=>[x,y,base]),shade);
+    }
     const flat=(x,y,w,d,z)=>[[x,y,z],[x+w,y,z],[x+w,y+d,z],[x,y+d,z]];
     function block(x,y,w,d,z,height,colors) {
       const lower=flat(x,y,w,d,z);
@@ -531,7 +573,7 @@ const roof = (() => {
       const x=-8+i*3.1;
       block(x,-6.2,2.7,1.8,-.14,.64,light?['#afbdc4','#6e8798','#879eac']:['#465f78','#304459','#3b536b']);
     }
-    if(light)polygon(flat(-4.65,-2.85,10.7,6.4,-.125),'#31465555');
+    shadow([...flat(-4.8,-3.1,9.6,6.2,-.12),...flat(-4.8,-3.1,9.6,6.2,1.9)],-.12,'#09244155');
     const top=1.9;
     block(-4.8,-3.1,9.6,6.2,-.12,2.02,light?['#d5dfe6','#667f97','#8a9eb1']:['#526b83','#354b66','#455e78']);
     // Glazing along the two façades.
@@ -562,9 +604,15 @@ const roof = (() => {
       (i%columns-(columns-1)/2)*panelWidth-panelWidth*.44,
       (Math.floor(i/columns)-(rows-1)/2)*panelDepth-panelDepth*.44
     ]).sort((a,b)=>project([...a,0])[1]-project([...b,0])[1]);
-    if(light) {
-      const shift=(720-minute)/900;
-      panels.forEach(([x,y])=>polygon(flat(x+shift,y+.22,panelWidth*.94,panelDepth*.9,top+.015),'#5c748686'));
+    if(light){
+      const surface=flat(-4.6,-2.86,9.2,5.72,top).map(project);
+      ctx.save();ctx.beginPath();surface.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.clip();
+      panels.forEach(([x,y])=>{
+        const footprint=flat(x,y,panelWidth*.90,panelDepth*.81,top+.24);
+        shadow(footprint.map(([x,y,z],i)=>[x,y,z+(i>1?.15:0)]),top,'#122c4a65');
+      });
+      shadow([...flat(-4.08,-2.30,.85,.66,top),...flat(-4.08,-2.30,.85,.66,top+.36)],top,'#122c4a66');
+      ctx.restore();
     }
     panels.forEach(([x,y])=>{
       const w=panelWidth*.90,d=panelDepth*.81,z=top+.24;
@@ -577,23 +625,69 @@ const roof = (() => {
       }
     });
 
+    if(panels.length){
+      const [px,py]=panels[panels.length-1];
+      const cabinet=[3.58,1.9,top+.38];
+      block(3.35,1.76,.46,.30,top,.38,light?['#e8f0f7','#3c6485','#5d819b']:['#a2b5c9','#345570','#466884']);
+      const path=cable([[px+panelWidth*.86,py+.38,top+.26],[2.85,py+.38,top+.12],[2.85,1.9,top+.12],cabinet],light?'#193954':'#b3c6d9',2.2);
+      if(light&&(playing||!reduceMotion)){
+        const segments=path.slice(1).map(([x,y],i)=>{
+          const [a,b]=path[i];
+          return {a,b,x,y,len:Math.hypot(x-a,y-b)};
+        });
+        const length=segments.reduce((sum,item)=>sum+item.len,0);
+        const spacing=24;
+        ctx.save();ctx.fillStyle='#ffe2a2';ctx.shadowColor='#ffb849';ctx.shadowBlur=8;
+        for(let position=flowOffset%spacing;position<length;position+=spacing){
+          let offset=position;
+          for(const segment of segments){
+            if(offset<=segment.len&&segment.len>0){
+              const k=offset/segment.len;
+              ctx.beginPath();ctx.arc(segment.a+(segment.x-segment.a)*k,segment.b+(segment.y-segment.b)*k,2,0,2*Math.PI);ctx.fill();
+              break;
+            }
+            offset-=segment.len;
+          }
+        }
+        ctx.restore();
+      }
+    }
+
   }
 
-  function tick(now) {
-    if(!playing)return;
-    if(now-lastTick>=90) {
-      hour.value=(Number(hour.value)+10)%1440;
-      lastTick=now;
-      draw();
+  function tick(now){
+    animationFrame=0;
+    const dt=lastFrame===null?0:Math.min(now-lastFrame,50);
+    lastFrame=now;
+    if(playing){
+      playingMinute=((playingMinute??Number(hour.value))+dt*.095)%1440;
+      hour.value=Math.min(1430,Math.round(playingMinute/10)*10);
     }
-    requestAnimationFrame(tick);
+    flowOffset+=dt*.085;
+    if(visible)draw();
+    startFrame();
+  }
+  function startFrame(){
+    const time=playingMinute??Number(hour.value);
+    if(!animationFrame&&visible&&(playing||(!reduceMotion&&daylight(time)>0)))animationFrame=requestAnimationFrame(tick);
   }
   playButton.addEventListener('click',()=>{
+    if(playing){
+      playingMinute=null;
+    }else{
+      playingMinute=Number(hour.value);
+    }
     playing=!playing;
+    lastFrame=null;
     playButton.textContent=playing?'Pausar día':'Reproducir día';
-    if(playing)requestAnimationFrame(tick);
+    draw();
+    startFrame();
   });
-  hour.addEventListener('input',draw);
+  hour.addEventListener('input',()=>{
+    playingMinute=playing?Number(hour.value):null;
+    draw();
+    startFrame();
+  });
   function setView(overhead){
     plan=overhead;
     if(overhead)angle=0;
@@ -619,7 +713,10 @@ const roof = (() => {
   ['pointerup','pointercancel','lostpointercapture'].forEach(name=>canvas.addEventListener(name,()=>{dragX=null;}));
   if(typeof ResizeObserver==='function') new ResizeObserver(draw).observe(canvas);
   else window.addEventListener('resize',draw);
-  return {update(value){result=value;draw();}};
+  if(typeof IntersectionObserver==='function'){
+    new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;lastFrame=null;startFrame();}).observe(canvas);
+  }
+  return {update(value){result=value;lastReadout=NaN;draw();startFrame();}};
 })();
 
 try{const saved=JSON.parse(localStorage.getItem('soltixData')||'null');if(!saved || !saved.loads?.length)setCommercialCase();if(saved){if(Array.isArray(saved.loads))loads=saved.loads;if(Array.isArray(saved.products))products=saved.products;for(let [id,val]of Object.entries(saved.inputs||{}))if($(id))$(id).value=val;
