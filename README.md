@@ -10,6 +10,6 @@ Simulador académico TE1020 «De estudiante de ingeniería a consultor en energ�
 
 Seis cargas de un [aula de referencia](https://germanvrs20.github.io/photon-labs-solar/#ingenieria) suman 4.462 kWh por día y 0.791 kW conectados. Dos módulos de 645 W, con 5 HSP y desempeño de 0.80, producen 5.16 kWh por día en el modelo. Los precios publicados y las fichas de los tres equipos están vinculados al catálogo y al reporte. El retorno usa la tarifa de ejemplo, los días de uso y los costos registrados. Completa los costos de instalación para cotizar el proyecto completo.
 
-En el arreglo de referencia, Vmp es 88.92 V, Voc nominal es 107.60 V y Voc estimado a 10 °C es 110.83 V. El modelo calcula 14.51 A Imp y 15.21 A Isc. La comprobación de corriente de entrada y la compatibilidad de comunicación del banco requieren confirmación del fabricante.
+En el arreglo de referencia, Vmp es 88.92 V, Voc nominal es 107.60 V y Voc estimado a 10 °C es 110.83 V. El modelo calcula 14.51 A Imp y 15.21 A Isc. La [matriz Growatt](https://enersolingenieria.com.ar/wp-content/uploads/2024/12/Webinario-Growatt-2024-01-31-Inversores-Off-Grid.pdf#page=30) documenta la comunicación CAN para los equipos seleccionados. La ficha consultada distingue la corriente de carga de la corriente de entrada FV, cuyo límite queda por confirmar.
 
 [Aplicación en GitHub Pages](https://cristoramosc1.github.io/LandingPage/)
