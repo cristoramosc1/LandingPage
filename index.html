@@ -25,6 +25,14 @@
 .studio-tabs{display:flex;gap:8px;overflow:auto;padding:4px 3px 10px}.studio-tabs button{flex:0 0 auto}.studio-tabs button[aria-current=step]{background:#fff;color:#103a75;font-weight:700}.studio progress{width:100%;height:7px;accent-color:#85c9ff}.studio [hidden],.workflow[hidden],.step-actions[hidden],.step-actions [hidden],.quick[hidden],#guia[hidden]{display:none!important}
 .studio-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}.studio-results div{background:#ffffff12;border:1px solid #bfdcff44;border-radius:14px;padding:14px}.studio-results strong{display:block;font-size:1.4rem;color:#fff}.studio-results span{color:#dfedff}.step-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;margin:12px 0 28px}.step-actions button{cursor:pointer}.step-actions button:disabled{opacity:.45;cursor:default}.workflow{scroll-margin-top:95px}.circuit-flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:14px 0}.circuit-flow div{padding:14px;border-radius:12px;background:#eaf4ff;border:1px solid #cbdff6}.circuit-flow b{display:block;color:#123f77}.studio .circuit-flow span{display:block;color:#193653;font-weight:600;line-height:1.45}.studio :focus-visible{outline:3px solid #9fddff;outline-offset:3px}.studio-calcs{display:grid;gap:8px;margin-top:12px}.studio-calcs p{margin:0}.report-page a{overflow-wrap:anywhere}
 @media print{.workflow{display:none!important}#propuestaPDF .circuit-flow div{break-inside:avoid}.report-page p{orphans:2;widows:2}}
+#solarScene{margin-top:24px;padding:clamp(14px,3vw,24px);background:#071c37;border:1px solid #5480aa;border-radius:19px}
+#solarScene h3{color:#fff;margin:0 0 6px}#solarScene p{margin:8px 0;color:#d6eaff}
+.roof-stage{position:relative;overflow:hidden;border:1px solid #6f91b2;border-radius:14px;background:#173a61}
+#roofCanvas{display:block;width:100%;height:clamp(250px,46vw,470px);cursor:grab;touch-action:pan-y}#roofCanvas:active{cursor:grabbing}
+.roof-readouts{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+.roof-readouts span{padding:5px 9px;background:#071c37;color:#fff;border:1px solid #90aac4;border-radius:8px;font-size:.83rem;font-weight:650}
+.roof-controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px}.roof-time{flex:1 1 200px;display:flex;align-items:center;gap:10px}.roof-time input{flex:1;min-width:70px;accent-color:#76c8ff}.roof-time output{min-width:54px;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:480px){.roof-time{flex-basis:100%;order:1}}
 </style></head><body>
 <header class="top no-print"><div class="wrap"><a class="brand" href="#inicio"><img src="logo.png" alt="Símbolo SOLTIX">SOLTIX</a><nav><a href="#consumo">Consumo</a><a href="#paneles">Paneles</a><a href="#inversor">Inversor</a><a href="#baterias">Baterías</a><a href="#catalogo">Catálogo</a><a href="#economia">Economía</a><a href="#comparison">Comparar</a><a href="#reporte">Reporte PDF</a></nav></div></header>
 <section class="hero no-print" id="inicio"><div class="wrap"><div class="eyebrow">TE1020 · Análisis de circuitos eléctricos</div><h1>Convierte el consumo en una solución solar.</h1><p>Simula el consumo de un aula, dimensiona paneles y almacenamiento, revisa compatibilidad y prepara una propuesta económica preliminar.</p><a class="btn ghost" href="#estudio">Abrir el simulador ↓</a></div></section>
@@ -43,6 +51,20 @@
     <button id="technicalMode" type="button" aria-pressed="false">Vista de ingeniería</button>
   </div>
   <div id="wizardControls"><progress id="stepProgress" max="7" value="1" aria-label="Avance del recorrido"></progress><div id="wizardTabs" class="studio-tabs" aria-label="Etapas del diseño"></div><p id="stepHint" aria-live="polite"></p></div>
+  <section id="solarScene" aria-labelledby="roofTitle">
+    <h3 id="roofTitle">Un día solar en la azotea</h3>
+    <div class="roof-stage">
+      <canvas id="roofCanvas" role="img" aria-label="Vista tridimensional ilustrativa de una azotea con el arreglo fotovoltaico">Visualización de la azotea solar.</canvas>
+      <div class="roof-readouts"><span id="roofWatts">— kW instantáneos</span><span id="roofCircuit">— Vmp · — A Imp</span></div>
+    </div>
+    <div class="roof-controls">
+      <button id="roofPlay" type="button">Reproducir día</button>
+      <label class="roof-time" for="roofHour">Hora <input id="roofHour" type="range" min="0" max="1430" step="10" value="720"><output id="roofClock" for="roofHour">12:00</output></label>
+      <button id="roofLeft" type="button" aria-label="Girar azotea a la izquierda">←</button>
+      <button id="roofRight" type="button" aria-label="Girar azotea a la derecha">→</button>
+    </div>
+    <p id="roofCaption">Arrastra para girar la vista. La azotea es ilustrativa. La curva horaria distribuye la generación diaria estimada entre las 06:00 y las 18:00.</p>
+  </section>
   <div id="engineeringSummary" hidden>
     <div class="circuit-flow" aria-label="Flujo de energía"><div><b>Paneles</b><span id="flowArray"></span></div><div><b>Inversor</b><span id="flowInverter"></span></div><div><b>Aula</b><span id="flowDemand"></span></div><div><b>Respaldo</b><span id="flowBattery"></span></div></div>
     <div class="studio-calcs"><p id="calcArray"></p><p id="calcEnergy"></p><p id="calcSavings"></p></div>
@@ -132,6 +154,7 @@ function renderEnhancements(){
   document.getElementById('reportLoads').innerHTML=table(['Equipo','Cantidad','Potencia W','Horas/día','kWh/día'],loads.map(x=>[x.name,x.qty,x.w,x.h,fmt(x.qty*x.w*x.h/1000)]));
   let max=Math.max(1,...loads.map(x=>x.qty*x.w*x.h));document.getElementById('reportBars').innerHTML=loads.map(x=>`<div class="barrow"><span>${escapeHTML(x.name)}</span><div><i style="width:${Math.max(0,Math.min(100,x.qty*x.w*x.h/max*100))}%"></i></div><em>${fmt(x.qty*x.w*x.h/1000)} kWh</em></div>`).join('');
   txt('reportElectrical',`${num('series')} paneles en serie × ${num('parallel')} ramas en paralelo = ${r.configured} paneles. Vmp total ${fmt(r.voltage)} V, Voc nominal ${fmt(r.openV)} V, Imp ${fmt(r.current)} A, Isc ${fmt(r.shortI)} A. Panel: ${$('panelName').value||'referencia didáctica'}, ${num('pw')} Wp, Vmp ${num('vmp')} V, Voc ${num('voc')} V, Imp ${num('imp')} A, Isc ${num('isc')} A por unidad. Inversor: ${$('invName').value||'referencia didáctica'}, ${num('invW')} W AC, máximo DC ${num('invVmax')} V, MPPT ${num('invVmin')} a ${num('invMPPTmax')} V y límite Imp ${Number.isFinite(num('invI'))?fmt(num('invI'))+' A':'por confirmar'}. Batería: ${$('battName').value||'modelo por registrar'}. Respaldo mínimo: ${fmt(r.energyNeeded)} kWh. ${$('batteryConfig').textContent} Estos resultados requieren validar temperaturas, protecciones y compatibilidad específica.`);
+  roof.update(r);
   txt('liveDemand',fmt(r.daily)+' kWh');
   txt('liveGeneration',fmt(r.generation)+' kWh');
   txt('liveInvestment',r.investment>0?mxn(r.investment):'Por cotizar');
@@ -227,6 +250,147 @@ function followSectionLink() {
 window.addEventListener('hashchange', followSectionLink);
 showStep(0,false);
 followSectionLink();
+
+const roof = (() => {
+  const canvas = $('roofCanvas');
+  const ctx = canvas.getContext('2d');
+  const hour = $('roofHour');
+  const playButton = $('roofPlay');
+  let result;
+  let angle = -0.54;
+  let playing = false;
+  let lastTick = 0;
+  let dragX = null;
+
+  function daylight(time) {
+    return time > 360 && time < 1080 ? Math.sin(Math.PI*(time-360)/720) : 0;
+  }
+
+  function draw() {
+    if (!result) return;
+    const minute = Number(hour.value);
+    const light = daylight(minute);
+    const instant = result.generation * light * Math.PI / 24;
+    $('roofClock').textContent = String(Math.floor(minute/60)).padStart(2,'0') + ':' + String(minute%60).padStart(2,'0');
+    $('roofWatts').textContent = fmt(instant) + ' kW instantáneos estimados';
+    $('roofCircuit').textContent = fmt(result.voltage,1) + ' Vmp · ' + fmt(result.current,1) + ' A Imp nominales';
+    if (!ctx) return;
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (!width || !height) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (canvas.width !== Math.round(width*dpr) || canvas.height !== Math.round(height*dpr)) {
+      canvas.width = Math.round(width*dpr);
+      canvas.height = Math.round(height*dpr);
+    }
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const sky = ctx.createLinearGradient(0,0,0,height);
+    sky.addColorStop(0, light ? '#185990' : '#07182f');
+    sky.addColorStop(1, light ? '#a9d8ef' : '#24385b');
+    ctx.fillStyle=sky;
+    ctx.fillRect(0,0,width,height);
+    if(light) {
+      ctx.fillStyle='#ffe5a0';
+      ctx.beginPath();
+      ctx.arc(width*(0.15+0.7*(minute-360)/720),height*(0.30-0.24*light),Math.min(width,height)*0.036,0,Math.PI*2);
+      ctx.fill();
+    }
+
+    const scale=Math.min(width/20,height/12);
+    const sin=Math.sin(angle), cos=Math.cos(angle);
+    const project=([x,y,z])=>[width/2+(x*cos-y*sin)*scale,height*.58+(x*sin+y*cos)*scale*.52-z*scale];
+    function polygon(points,fill,stroke) {
+      ctx.beginPath();
+      points.forEach((point,index)=>{
+        const [x,y]=project(point);
+        if(index===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+      });
+      ctx.closePath();
+      ctx.fillStyle=fill;
+      ctx.fill();
+      if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();}
+    }
+    const flat=(x,y,w,d,z)=>[[x,y,z],[x+w,y,z],[x+w,y+d,z],[x,y+d,z]];
+    function block(x,y,w,d,z,height,colors) {
+      const lower=flat(x,y,w,d,z);
+      const upper=flat(x,y,w,d,z+height);
+      const faces=[0,1,2,3].map(index=>{
+        const next=(index+1)%4;
+        return {points:[lower[index],lower[next],upper[next],upper[index]],depth:(project(lower[index])[1]+project(lower[next])[1])/2,color:colors[1+index%2]};
+      });
+      faces.sort((a,b)=>a.depth-b.depth).forEach(face=>polygon(face.points,face.color));
+      polygon(upper,colors[0]);
+    }
+
+    polygon(flat(-11,-8,22,16,-.18), light ? '#6c8d8b' : '#304758');
+    polygon(flat(-11,-.95,22,2,-.16),'#3b5367');
+    for(let x=-10;x<11;x+=1.5)polygon(flat(x,-.03,.72,.06,-.15),'#a8b6bd');
+    const neighbors=[[-8,-5],[3.8,-5],[-8,3.1],[4.5,3.1]];
+    const front=[];
+    neighbors.forEach(([x,y])=>{
+      const building=()=>block(x,y,3.8,2.8,-.13,1.25,light?['#adc1c8','#6c859a','#829ba7']:['#536779','#33465b','#40576a']);
+      if(project([x+1.9,y+1.4,0])[1]>height*.62)front.push(building);else building();
+    });
+    block(-4.8,-3.1,9.6,6.2,-.12,2.02,light?['#dce8ee','#627d96','#8ca6bb']:['#60788f','#38526d','#47637d']);
+    const top=1.9;
+    const count=Math.min(result.configured,48);
+    const columns=Math.max(1,Math.ceil(Math.sqrt(count*1.7)));
+    const rows=Math.max(1,Math.ceil(count/columns));
+    const panelWidth=Math.min(1.48,7.25/columns);
+    const panelDepth=Math.min(.96,4.35/rows);
+    const panels=Array.from({length:count},(_,i)=>[
+      (i%columns-(columns-1)/2)*panelWidth-panelWidth*.44,
+      (Math.floor(i/columns)-(rows-1)/2)*panelDepth-panelDepth*.44
+    ]).sort((a,b)=>project([...a,0])[1]-project([...b,0])[1]);
+    if(light) {
+      const shift=(720-minute)/650;
+      panels.forEach(([x,y])=>polygon(flat(x+shift,y+.22,panelWidth*.94,panelDepth*.9,top+.015),'#5c748686'));
+    }
+    panels.forEach(([x,y])=>{
+      const w=panelWidth*.90,d=panelDepth*.81,z=top+.24;
+      block(x+w*.16,y+d*.70,w*.12,d*.11,top+.02,.20,['#9daebe','#637588','#718598']);
+      block(x+w*.76,y+d*.70,w*.12,d*.11,top+.02,.20,['#9daebe','#637588','#718598']);
+      const surface=(a,b,c,f)=>[[x+a*w,y+b*d,z+b*.15],[x+c*w,y+b*d,z+b*.15],[x+c*w,y+f*d,z+f*.15],[x+a*w,y+f*d,z+f*.15]];
+      polygon(surface(0,0,1,1),light?'#17477e':'#102849','#a5bfd9');
+      for(let col=0;col<6;col++)for(let row=0;row<3;row++){
+        polygon(surface(col/6+.009,row/3+.012,(col+1)/6-.009,(row+1)/3-.012),light?'#266595':'#193652');
+      }
+    });
+    front.forEach(building=>building());
+  }
+
+  function tick(now) {
+    if(!playing)return;
+    if(now-lastTick>=90) {
+      hour.value=(Number(hour.value)+10)%1440;
+      lastTick=now;
+      draw();
+    }
+    requestAnimationFrame(tick);
+  }
+  playButton.addEventListener('click',()=>{
+    playing=!playing;
+    playButton.textContent=playing?'Pausar día':'Reproducir día';
+    if(playing)requestAnimationFrame(tick);
+  });
+  hour.addEventListener('input',draw);
+  $('roofLeft').onclick=()=>{angle-=.21;draw();};
+  $('roofRight').onclick=()=>{angle+=.21;draw();};
+  canvas.addEventListener('pointerdown',event=>{
+    dragX=event.clientX;
+    canvas.setPointerCapture(event.pointerId);
+  });
+  canvas.addEventListener('pointermove',event=>{
+    if(dragX===null)return;
+    angle+=(event.clientX-dragX)*.009;
+    dragX=event.clientX;
+    draw();
+  });
+  ['pointerup','pointercancel','lostpointercapture'].forEach(name=>canvas.addEventListener(name,()=>{dragX=null;}));
+  if(typeof ResizeObserver==='function') new ResizeObserver(draw).observe(canvas);
+  else window.addEventListener('resize',draw);
+  return {update(value){result=value;draw();}};
+})();
 
 try{const saved=JSON.parse(localStorage.getItem('soltixData')||'null');if(!saved || !saved.loads?.length)setCommercialCase();if(saved){if(Array.isArray(saved.loads))loads=saved.loads;if(Array.isArray(saved.products))products=saved.products;for(let [id,val]of Object.entries(saved.inputs||{}))if($(id))$(id).value=val;
 const oldPreset=products.length===3 &&
